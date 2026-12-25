@@ -11,12 +11,15 @@ import {
   IconButton,
   Tooltip,
   Stack,
+  Avatar,
+  Link,
 } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import { getCuisinePalette, getInitials, getTelHref } from '../utils/cuisineStyles';
 
-function RestaurantTable({ restaurants, onEdit, onDelete }) {
+function RestaurantTable({ restaurants, onSelect, onEdit, onDelete }) {
   return (
     <TableContainer
       component={Paper}
@@ -24,11 +27,11 @@ function RestaurantTable({ restaurants, onEdit, onDelete }) {
       sx={{
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 3,
+        borderRadius: 3.5,
         overflowX: 'auto',
       }}
     >
-      <Table sx={{ minWidth: 720 }}>
+      <Table sx={{ minWidth: 740 }}>
         <TableHead>
           <TableRow sx={{ bgcolor: '#F8FAFC' }}>
             <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Restaurant</TableCell>
@@ -45,6 +48,7 @@ function RestaurantTable({ restaurants, onEdit, onDelete }) {
         </TableHead>
         <TableBody>
           {restaurants.map((restaurant) => {
+            const palette = getCuisinePalette(restaurant.cuisine);
             const numericRating =
               restaurant.rating !== null && restaurant.rating !== undefined && restaurant.rating !== ''
                 ? Number(restaurant.rating)
@@ -54,25 +58,51 @@ function RestaurantTable({ restaurants, onEdit, onDelete }) {
               <TableRow
                 key={restaurant.id}
                 hover
-                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                onClick={() => onSelect?.(restaurant)}
+                sx={{
+                  cursor: 'pointer',
+                  '&:last-child td, &:last-child th': { border: 0 },
+                }}
               >
                 <TableCell>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                    {restaurant.name}
-                  </Typography>
-                  {restaurant.email && (
-                    <Typography variant="caption" color="text.secondary">
-                      {restaurant.email}
-                    </Typography>
-                  )}
+                  <Stack direction="row" spacing={1.5} alignItems="center">
+                    <Avatar
+                      sx={{
+                        width: 36,
+                        height: 36,
+                        bgcolor: palette.avatarBg,
+                        color: palette.text,
+                        fontWeight: 700,
+                        fontSize: '0.8rem',
+                      }}
+                    >
+                      {getInitials(restaurant.name)}
+                    </Avatar>
+                    <div>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                        {restaurant.name}
+                      </Typography>
+                      {restaurant.email && (
+                        <Link
+                          href={`mailto:${restaurant.email}`}
+                          underline="hover"
+                          color="text.secondary"
+                          onClick={(e) => e.stopPropagation()}
+                          sx={{ fontSize: '0.75rem' }}
+                        >
+                          {restaurant.email}
+                        </Link>
+                      )}
+                    </div>
+                  </Stack>
                 </TableCell>
                 <TableCell>
                   <Chip
                     label={restaurant.cuisine || 'Dining'}
                     size="small"
                     sx={{
-                      bgcolor: 'rgba(180, 83, 9, 0.1)',
-                      color: 'primary.dark',
+                      bgcolor: palette.softBg,
+                      color: palette.text,
                       borderRadius: 2,
                     }}
                   />
@@ -83,9 +113,15 @@ function RestaurantTable({ restaurants, onEdit, onDelete }) {
                   </Typography>
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                  <Link
+                    href={getTelHref(restaurant.contact)}
+                    underline="hover"
+                    color="text.primary"
+                    onClick={(e) => e.stopPropagation()}
+                    sx={{ fontSize: '0.875rem', fontWeight: 500 }}
+                  >
                     {restaurant.contact}
-                  </Typography>
+                  </Link>
                 </TableCell>
                 <TableCell align="center">
                   {numericRating !== null && !Number.isNaN(numericRating) ? (
@@ -107,7 +143,10 @@ function RestaurantTable({ restaurants, onEdit, onDelete }) {
                       size="small"
                       color="secondary"
                       aria-label={`Edit ${restaurant.name}`}
-                      onClick={() => onEdit(restaurant)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEdit(restaurant);
+                      }}
                     >
                       <EditOutlinedIcon fontSize="small" />
                     </IconButton>
@@ -117,7 +156,10 @@ function RestaurantTable({ restaurants, onEdit, onDelete }) {
                       size="small"
                       color="error"
                       aria-label={`Delete ${restaurant.name}`}
-                      onClick={() => onDelete(restaurant)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete(restaurant);
+                      }}
                     >
                       <DeleteOutlineRoundedIcon fontSize="small" />
                     </IconButton>

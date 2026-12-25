@@ -13,6 +13,8 @@ import {
   IconButton,
   Typography,
   Stack,
+  Box,
+  Rating,
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 
@@ -97,7 +99,10 @@ function RestaurantFormDialog({ open, restaurant, onClose, onSubmit, submitting 
           contact: restaurant.contact || '',
           email: restaurant.email || '',
           cuisine: restaurant.cuisine || '',
-          rating: restaurant.rating !== null && restaurant.rating !== undefined ? String(restaurant.rating) : '',
+          rating:
+            restaurant.rating !== null && restaurant.rating !== undefined
+              ? String(restaurant.rating)
+              : '',
           description: restaurant.description || '',
         });
       } else {
@@ -150,6 +155,8 @@ function RestaurantFormDialog({ open, restaurant, onClose, onSubmit, submitting 
     }
   };
 
+  const ratingValue = formValues.rating === '' ? 0 : Number(formValues.rating);
+
   return (
     <Dialog open={open} onClose={submitting ? undefined : onClose} maxWidth="sm" fullWidth>
       <form onSubmit={handleSubmit} noValidate>
@@ -161,8 +168,8 @@ function RestaurantFormDialog({ open, restaurant, onClose, onSubmit, submitting 
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 {isEditing
-                  ? 'Update the details below and save changes to PostgreSQL.'
-                  : 'Enter the restaurant details to list it on the platform.'}
+                  ? 'Update the details below and save your changes.'
+                  : 'Enter the restaurant details to add it to your directory.'}
               </Typography>
             </div>
             <IconButton
@@ -261,17 +268,56 @@ function RestaurantFormDialog({ open, restaurant, onClose, onSubmit, submitting 
             </Grid>
 
             <Grid item xs={12} sm={6}>
-              <TextField
-                label="Rating (0 – 5, Optional)"
-                type="number"
-                inputProps={{ min: 0, max: 5, step: 0.1 }}
-                placeholder="4.5"
-                fullWidth
-                value={formValues.rating}
-                onChange={handleChange('rating')}
-                error={Boolean(errors.rating)}
-                helperText={errors.rating}
-              />
+              <Box
+                sx={{
+                  height: '100%',
+                  px: 1.5,
+                  py: 1,
+                  borderRadius: 3,
+                  border: '1px solid',
+                  borderColor: errors.rating ? 'error.main' : 'rgba(0, 0, 0, 0.23)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                }}
+              >
+                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                  <Typography variant="caption" color="text.secondary">
+                    Rating (Optional)
+                  </Typography>
+                  {formValues.rating !== '' && (
+                    <Button
+                      size="small"
+                      sx={{ p: 0, minWidth: 'auto', fontSize: '0.7rem' }}
+                      onClick={() => setFormValues((prev) => ({ ...prev, rating: '' }))}
+                    >
+                      Clear
+                    </Button>
+                  )}
+                </Stack>
+                <Stack direction="row" spacing={1} alignItems="center" mt={0.25}>
+                  <Rating
+                    name="restaurant-rating"
+                    value={Number.isNaN(ratingValue) ? 0 : ratingValue}
+                    precision={0.5}
+                    onChange={(_event, newValue) => {
+                      setFormValues((prev) => ({
+                        ...prev,
+                        rating: newValue === null ? '' : String(newValue),
+                      }));
+                      if (errors.rating) setErrors((prev) => ({ ...prev, rating: '' }));
+                    }}
+                  />
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                    {formValues.rating === '' ? '—' : Number(formValues.rating).toFixed(1)}
+                  </Typography>
+                </Stack>
+                {errors.rating && (
+                  <Typography variant="caption" color="error">
+                    {errors.rating}
+                  </Typography>
+                )}
+              </Box>
             </Grid>
 
             <Grid item xs={12}>
