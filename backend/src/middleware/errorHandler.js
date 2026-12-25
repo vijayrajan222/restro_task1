@@ -18,6 +18,18 @@ const errorHandler = (err, req, res, _next) => {
   }
 
   if (err.name === 'SequelizeDatabaseError') {
+    const pgCode = err.original?.code || err.parent?.code;
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('SequelizeDatabaseError:', err.message);
+    }
+
+    if (pgCode === '42P01') {
+      return res.status(500).json({
+        success: false,
+        message: 'Database table is missing. Please run migrations: npm run db:migrate',
+      });
+    }
+
     return res.status(400).json({
       success: false,
       message: 'Invalid database request',
